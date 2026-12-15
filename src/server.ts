@@ -130,6 +130,7 @@ export interface Player {
   spk: { n: number; next: number } | null;
   simStars: number;
   simBust: number;
+  camp?: { x: number; z: number; t: number; by: Player | null }; // fuyard perché hors d'atteinte (voir tickRound)
   obj: Objective | null;
   lastSpot?: number;
   bigDwell?: number;
@@ -1089,8 +1090,17 @@ export class GameServer {
         const st = p.st;
         const sp = Math.hypot(st.vx, st.vz);
         let near: Player | null = null;
-        if (sp < 2.2) for (const c of cops) if (hyp(c.st!.x, c.st!.z, st.x, st.z) < 7.5 && Math.hypot(c.st!.vx, c.st!.vz) < 6) { near = c; break; }
-        p.bust = near ? p.bust + dt / 3.2 : Math.max(0, p.bust - dt * 0.9);
+        if (sp < 2.2) for (const c of cops) if (hyp(c.st!.x, c.st!.z, st.x, st.z) < 7.5 && Math.abs(c.st!.y - st.y) < 3 && Math.hypot(c.st!.vx, c.st!.vz) < 6) { near = c; break; } // même niveau (pas depuis le dessous d'un pont)
+        // perché hors d'atteinte (pointe rocheuse, toit…) avec un flic autour : cerné (même règle que src/game/camping.js :
+        // moins de 6 m parcourus en 8 s, flic à moins de 30 m et 25 m de dénivelé → jauge pleine en 4 s)
+        const cp = (p.camp ??= { x: NaN, z: NaN, t: 0, by: null as Player | null });
+        if (!(hyp(st.x, st.z, cp.x, cp.z) <= 6)) { cp.x = st.x; cp.z = st.z; cp.t = 0; }
+        cp.by = null;
+        for (const c of cops) if (hyp(c.st!.x, c.st!.z, st.x, st.z) < 30 && Math.abs(c.st!.y - st.y) < 25) { cp.by = c; break; }
+        cp.t = cp.by ? cp.t + dt : Math.max(0, cp.t - dt * 2);
+        const cerne = !near && cp.t >= 8;
+        if (cerne) near = cp.by;
+        p.bust = near ? p.bust + dt / (cerne ? 4 : 3.2) : Math.max(0, p.bust - dt * 0.9);
         const shown = Math.max(p.bust, p.simBust || 0);
         if (Math.abs(shown - p.bustSent) > 0.04 || (shown === 0 && p.bustSent > 0)) { p.bustSent = shown; this.send(p.conn, { t: 'bust', p: Math.min(1, shown) }); }
         if (p.bust >= 1) this.eliminate(p, 'busted', near);
