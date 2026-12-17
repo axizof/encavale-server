@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-D_UYWuSH.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-_jhzTmOJ.css">
+  <script type="module" crossorigin src="./assets/index-CrephTDs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C5eWt4Rn.css">
 </head>
 <body>
   <div id="gl"></div>
@@ -321,7 +321,27 @@
       <button id="btnRestart">RECOMMENCER</button>
       <button id="btnPauseOptions">OPTIONS</button>
       <button id="btnPauseControls">COMMANDES</button>
+      <button id="btnBug">SIGNALER UN BUG</button>
       <button id="btnQuit">MENU PRINCIPAL</button>
+    </div>
+  </div>
+
+  <!-- Rapport de bug (depuis la pause) -->
+  <div id="bugReport" class="screen hidden">
+    <div class="panel">
+      <h2>SIGNALER UN BUG</h2>
+      <div id="bugForm">
+        <img id="bugShot" alt="Capture de ta partie" />
+        <label for="bugText">Qu'est-ce qui ne va pas ?</label>
+        <textarea id="bugText" maxlength="1000" rows="4" placeholder="Ce que tu faisais, ce qui s'est passé, ce que tu attendais…"></textarea>
+        <div class="bugLine"><span id="bugStatus"></span><span id="bugCount"></span></div>
+        <p class="tips">Envoyé aux admins avec ton texte : cette capture, ton pseudo, ta position, l'état de ta partie, et ton navigateur et ta carte graphique.</p>
+        <div class="bugBtns"><button id="bugBack">RETOUR</button><button id="bugSend" class="big">ENVOYER</button></div>
+      </div>
+      <div id="bugDone" class="hidden">
+        <p id="bugDoneMsg"></p>
+        <div class="bugBtns"><button id="bugAgain">SIGNALER UN AUTRE BUG</button><button id="bugDoneBack" class="big">RETOUR</button></div>
+      </div>
     </div>
   </div>
 
